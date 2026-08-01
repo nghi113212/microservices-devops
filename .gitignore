@@ -1,0 +1,21 @@
+# Environment files
+.env
+
+# Node.js
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Prompts
+AGENTS.md
+docs/
+.prompt
+Context/
+github-actions-trust-policy.json
