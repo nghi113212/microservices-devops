@@ -1,7 +1,16 @@
-// Địa chỉ 3 service, đọc từ biến môi trường (.env), có fallback cho local dev
-const PRODUCT_API = import.meta.env.VITE_PRODUCT_API_URL || "http://localhost:3000";
-const ORDER_API = import.meta.env.VITE_ORDER_API_URL || "http://localhost:3002";
-const INVENTORY_API = import.meta.env.VITE_INVENTORY_API_URL || "http://localhost:3003";
+// API Gateway mode: nếu bật VITE_API_GATEWAY_URL thì frontend sẽ gọi qua gateway
+// ví dụ: http://localhost:8080 -> route /product-service/api/..., /order-service/api/..., /inventory-service/api/...
+const GATEWAY_API = import.meta.env.VITE_API_GATEWAY_URL?.replace(/\/$/, "");
+
+const PRODUCT_API = GATEWAY_API
+  ? `${GATEWAY_API}/product-service`
+  : import.meta.env.VITE_PRODUCT_API_URL || "http://localhost:3000";
+const ORDER_API = GATEWAY_API
+  ? `${GATEWAY_API}/order-service`
+  : import.meta.env.VITE_ORDER_API_URL || "http://localhost:3002";
+const INVENTORY_API = GATEWAY_API
+  ? `${GATEWAY_API}/inventory-service`
+  : import.meta.env.VITE_INVENTORY_API_URL || "http://localhost:3003";
 
 export type Product = {
   _id: string;
@@ -68,5 +77,5 @@ export const api = {
     }
   },
 
-  endpoints: { PRODUCT_API, ORDER_API, INVENTORY_API },
+  endpoints: { PRODUCT_API, ORDER_API, INVENTORY_API, GATEWAY_API },
 };

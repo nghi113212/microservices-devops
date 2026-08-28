@@ -14,7 +14,19 @@ Mặc định chạy ở `http://localhost:5173`.
 
 ## Cấu hình endpoint
 
-Sửa file `.env` nếu 3 service của bạn không chạy ở port mặc định:
+Nếu sau này bạn đặt Nginx làm API Gateway, hãy cấu hình một base URL duy nhất:
+
+```
+VITE_API_GATEWAY_URL=http://localhost:8080
+```
+
+Khi biến này được set, frontend sẽ gọi qua các route gateway theo kiểu:
+
+- `http://localhost:8080/product-service/api/products`
+- `http://localhost:8080/order-service/api/orders`
+- `http://localhost:8080/inventory-service/api/inventory`
+
+Nếu chưa dùng gateway, bạn có thể giữ các fallback cũ trong `.env`:
 
 ```
 VITE_PRODUCT_API_URL=http://localhost:3000
@@ -22,10 +34,8 @@ VITE_ORDER_API_URL=http://localhost:3002
 VITE_INVENTORY_API_URL=http://localhost:3003
 ```
 
-Nếu sau này container hóa frontend và deploy chung docker-compose/K8s với 3
-service, đổi các URL này thành domain/service-name tương ứng và rebuild
-(`npm run build`), vì Vite inline biến `VITE_*` lúc build, không đọc được lúc
-runtime trong container.
+Lưu ý: Vite inline biến `VITE_*` lúc build, nên nếu frontend chạy trong container
+thì nên build lại với đúng biến môi trường đã định sẵn.
 
 ## Các màn hình
 
