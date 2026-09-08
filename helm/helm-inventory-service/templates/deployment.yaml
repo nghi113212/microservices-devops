@@ -1,0 +1,24 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  labels:
+    {{- include "helm-inventory-service.common-labels" . | nindent 4 }}
+  name: {{ include "helm-inventory-service.fullname" . }}-deployment
+spec:
+  replicas: {{ .Values.replicaCount }}
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: {{ include "helm-inventory-service.fullname" . }}
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: {{ include "helm-inventory-service.fullname" . }}
+    spec:
+      containers:
+      - name: {{ include "helm-inventory-service.fullname" . }}
+        image: {{ .Values.image.repository }}:{{ .Values.image.tag }}
+        ports:
+        - containerPort: {{ .Values.service.port }}
+        envFrom:
+        - secretRef:
+            name: {{ include "helm-inventory-service.fullname" . }}-secrets
