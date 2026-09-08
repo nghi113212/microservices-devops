@@ -1,0 +1,4 @@
+aws_region                  = "ap-southeast-1"
+owner                       = "<owner-github-name>"
+terraform_state_bucket_name = "microservices-devops-terraform-state-<unique-suffix>>"
+force_destroy               = false
