@@ -1,0 +1,8 @@
+replicaCount: 1
+
+image:
+  repository: product-service
+  tag: "local"
+
+service:
+  port: 3000
