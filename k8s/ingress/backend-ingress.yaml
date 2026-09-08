@@ -1,0 +1,45 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: backend-ingress
+  annotations:
+    nginx.ingress.kubernetes.io/use-regex: "true"
+    nginx.ingress.kubernetes.io/rewrite-target: /$2
+spec:
+  ingressClassName: nginx
+  rules:
+    - host: microservice-devops.com
+      http:
+        paths:
+          - path: /product-service(/|$)(.*)
+            pathType: ImplementationSpecific
+            backend:
+              service:
+                name: product-service-svc
+                port:
+                  number: 3000
+
+          - path: /order-service(/|$)(.*)
+            pathType: ImplementationSpecific
+            backend:
+              service:
+                name: order-service-svc
+                port:
+                  number: 3002
+
+          - path: /inventory-service(/|$)(.*)
+            pathType: ImplementationSpecific
+            backend:
+              service:
+                name: inventory-service-svc
+                port:
+                  number: 3004
+
+
+
+
+
+
+
+
+

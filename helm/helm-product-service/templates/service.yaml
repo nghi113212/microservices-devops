@@ -1,0 +1,13 @@
+apiVersion: v1
+kind: Service
+metadata:
+  labels:
+    {{- include "helm-product-service.common-labels" . | nindent 4 }}
+  name: {{ include "helm-product-service.fullname" . }}-svc
+spec:
+  selector:
+    app.kubernetes.io/name: {{ include "helm-product-service.fullname" . }}
+  ports:
+    - protocol: TCP
+      port: {{ .Values.service.port }}
+      targetPort: {{ .Values.service.port }}

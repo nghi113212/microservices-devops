@@ -1,0 +1,8 @@
+replicaCount: 1
+
+image:
+  repository: frontend
+  tag: "local"
+
+service:
+  port: 8080
