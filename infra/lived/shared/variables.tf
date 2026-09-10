@@ -38,3 +38,11 @@ variable "private_subnet_cidrs" {
     error_message = "All private_subnet_cidrs must be valid IPv4 CIDR blocks."
   }
 }
+
+/**
+ * ECR Variables
+ */
+variable "ecr_repository_name" {
+  description = "The name of the ECR repository"
+  type        = string
+}

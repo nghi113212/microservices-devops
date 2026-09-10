@@ -12,3 +12,12 @@ module "vpc" {
   private_subnet_cidrs = var.private_subnet_cidrs
 
 }
+
+module "ecr" {
+  source = "../../modules/ecr"
+
+  repository_name      = var.ecr_repository_name
+  image_retention_days = 10
+  max_image_count      = 7
+  force_delete         = false
+}
