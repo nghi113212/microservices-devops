@@ -37,10 +37,10 @@ while it still contains state objects.
 Taggable resources receive a consistent tag set through the AWS provider:
 
 ```text
-Project     = goldenowl-devops
+Project     = microservice-devops
 Environment = bootstrap
 ManagedBy   = terraform
-Owner       = harrybrwnie
+Owner       = nghi113212
 ```
 
 ## Design decisions

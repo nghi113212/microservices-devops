@@ -40,3 +40,10 @@ output "ecr_repository_url" {
 output "ecr_repository_arn" {
   value = module.ecr.repository_arn
 }
+
+/**
+ * IAM Role Outputs
+ */
+output "deployment_role_arns" {
+  value = module.github_deployment_iam.deployment_role_arns
+}
