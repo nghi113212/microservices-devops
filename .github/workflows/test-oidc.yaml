@@ -12,8 +12,8 @@ jobs:
     steps:
       - uses: aws-actions/configure-aws-credentials@v4
         with:
-          role-to-assume: {{ vars.AWS_ROLE_ARN }}
-          aws-region: {{ vars.AWS_REGION }}
+          role-to-assume: ${{ vars.AWS_ROLE_ARN }}
+          aws-region: ${{ vars.AWS_REGION }}
       - run: |
           aws sts get-caller-identity
           echo "This is ${{ job.environment }} environment"
