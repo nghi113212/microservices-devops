@@ -1,5 +1,9 @@
 name: Test OIDC role
-on: workflow_dispatch
+on: 
+  push:
+    branches:
+      - feat/github-oidc-iam
+  workflow_dispatch:
 
 permissions:
   id-token: write
