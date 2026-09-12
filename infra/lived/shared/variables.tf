@@ -43,12 +43,7 @@ variable "ecr_repository_name" {
   type        = string
 }
 
-variable "github_owner" {
-  description = "The GitHub owner (user or organization) for the repository"
-  type        = string
-}
-
-variable "github_repo" {
-  description = "The name of the GitHub repository"
+variable "repo_subject_claim_prefix" {
+  description = "The prefix for the subject claim in the OIDC token for GitHub Actions"
   type        = string
 }

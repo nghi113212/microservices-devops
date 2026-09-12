@@ -23,7 +23,7 @@ data "aws_iam_policy_document" "trust" {
     condition {
       test     = "StringEquals"
       variable = "token.actions.githubusercontent.com:sub"
-      values   = ["repo:${var.github_owner}/${var.github_repo}:environment:${each.key}"]
+      values   = ["${var.subject_claim_prefix}:environment:${each.key}"]
     }
   }
 }

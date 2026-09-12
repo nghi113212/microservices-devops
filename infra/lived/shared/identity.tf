@@ -5,7 +5,6 @@ data "aws_iam_openid_connect_provider" "github" {
 module "github_deployment_iam" {
   source = "../../modules/iam-role"
 
-  oidc_provider_arn = data.aws_iam_openid_connect_provider.github.arn
-  github_owner      = var.github_owner
-  github_repo       = var.github_repo
+  oidc_provider_arn    = data.aws_iam_openid_connect_provider.github.arn
+  subject_claim_prefix = var.repo_subject_claim_prefix
 }

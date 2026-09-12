@@ -3,12 +3,8 @@ variable "oidc_provider_arn" {
   type        = string
 }
 
-variable "github_owner" {
-  description = "GitHub owner (user or organization)"
+variable "subject_claim_prefix" {
+  description = "Prefix for the subject claim in the OIDC token"
   type        = string
-}
-
-variable "github_repo" {
-  description = "GitHub repository name"
-  type        = string
+  default     = "repo"
 }
