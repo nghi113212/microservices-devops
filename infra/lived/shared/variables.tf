@@ -1,7 +1,6 @@
 variable "aws_region" {
   description = "The AWS region where the VPC will be created"
   type        = string
-
 }
 
 variable "owner" {
@@ -39,10 +38,12 @@ variable "private_subnet_cidrs" {
   }
 }
 
-/**
- * ECR Variables
- */
 variable "ecr_repository_name" {
   description = "The name of the ECR repository"
+  type        = string
+}
+
+variable "repo_subject_claim_prefix" {
+  description = "The prefix for the subject claim in the OIDC token for GitHub Actions"
   type        = string
 }
