@@ -18,6 +18,10 @@ output "internet_gateway_id" {
   value = module.vpc.internet_gateway_id
 }
 
+output "private_subnet_ids" {
+  value = module.vpc.private_subnet_ids
+}
+
 output "subnet_ids_and_its_az" {
   value = module.vpc.subnet_ids_and_its_az
 }

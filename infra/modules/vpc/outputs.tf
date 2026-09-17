@@ -23,6 +23,11 @@ output "internet_gateway_id" {
   value       = aws_internet_gateway.main.id
 }
 
+output "private_subnet_ids" {
+  description = "List of private subnet ids"
+  value = aws_subnet.private[*].id
+}
+
 output "subnet_ids_and_its_az" {
   description = "List of availability zones used in the VPC."
   value       = {

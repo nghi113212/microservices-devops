@@ -1,0 +1,7 @@
+aws_region             = 
+owner                  = 
+state_bucket_name      = 
+kafka_version          = 
+number_of_broker_nodes = 
+broker_size            = 
+volume_size            = 
