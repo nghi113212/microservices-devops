@@ -29,3 +29,19 @@ variable "broker_size" {
 variable "volume_size" {
   type = number
 }
+
+variable "services" {
+  description = "ECS services"
+  type = map(object({
+    port              = number
+    priority          = number
+    path              = string
+    image             = string
+    cpu               = number
+    memory            = number
+    desired_count     = number
+    msk_enabled       = bool
+    msk_topic_actions = list(string)
+    msk_group_actions = list(string)
+  }))
+}

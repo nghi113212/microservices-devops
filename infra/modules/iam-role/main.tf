@@ -6,7 +6,7 @@ data "aws_iam_policy_document" "trust" {
   for_each = local.environments
 
   statement {
-    effect = "Allow"
+    effect  = "Allow"
     actions = ["sts:AssumeRoleWithWebIdentity"]
 
     principals {
@@ -33,7 +33,7 @@ resource "aws_iam_role" "deployment" {
 
   name                 = "microservices-devops-${each.key}-deployment-role"
   description          = "GitHub Actions deployment role for the ${each.key} environment."
-  assume_role_policy    = data.aws_iam_policy_document.trust[each.key].json
+  assume_role_policy   = data.aws_iam_policy_document.trust[each.key].json
   max_session_duration = 3600
 }
 

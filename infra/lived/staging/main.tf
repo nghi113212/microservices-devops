@@ -12,11 +12,22 @@ data "terraform_remote_state" "shared" {
 module "staging-sg" {
   source = "../../modules/security-group"
 
-  environment = "staging"
-  vpc_id      = data.terraform_remote_state.shared.outputs.vpc_id
+  environment     = "staging"
+  container_ports = [for s in var.services : s.port]
+  vpc_id          = data.terraform_remote_state.shared.outputs.vpc_id
 }
 
-module "staging" {
+module "alb" {
+  source = "../../modules/alb"
+
+  environment       = "staging"
+  alb_sg_id         = module.staging-sg.alb_security_group_id
+  public_subnet_ids = data.terraform_remote_state.shared.outputs.public_subnet_ids
+  services          = var.services
+  vpc_id            = data.terraform_remote_state.shared.outputs.vpc_id
+}
+
+module "msk" {
   source = "../../modules/msk"
 
   environment            = "staging"
@@ -26,4 +37,22 @@ module "staging" {
   broker_size            = var.broker_size
   volume_size            = var.volume_size
   msk_sg_id              = module.staging-sg.msk_security_group_id
+}
+
+locals {
+  msk_topic_arn_prefix = replace(module.msk.cluster_arn, ":cluster/", ":topic/")
+  msk_group_arn_prefix = replace(module.msk.cluster_arn, ":cluster/", ":group/")
+}
+
+module "ecs" {
+  source = "../../modules/ecs"
+
+  environment          = "staging"
+  services             = var.services
+  msk_cluster_arn      = module.msk.cluster_arn
+  msk_topic_arn_prefix = local.msk_topic_arn_prefix
+  msk_group_arn_prefix = local.msk_group_arn_prefix
+  public_subnet_ids    = data.terraform_remote_state.shared.outputs.public_subnet_ids
+  ecs_sg_id            = module.staging-sg.ecs_security_group_id
+  target_group_arns    = module.alb.target_group_arns
 }
