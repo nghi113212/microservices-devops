@@ -8,11 +8,6 @@ output "cluster_name" {
   value       = aws_msk_cluster.main.cluster_name
 }
 
-output "cluster_uuid" {
-  description = "UUID of the MSK cluster."
-  value       = aws_msk_cluster.main.cluster_uuid
-}
-
 output "bootstrap_brokers_sasl_iam" {
   description = "Bootstrap broker endpoints for SASL/IAM authentication."
   value       = aws_msk_cluster.main.bootstrap_brokers_sasl_iam
@@ -23,7 +18,3 @@ output "bootstrap_brokers_tls" {
   value       = aws_msk_cluster.main.bootstrap_brokers_tls
 }
 
-output "zookeeper_connect_string_tls" {
-  description = "TLS connection string for ZooKeeper."
-  value       = aws_msk_cluster.main.zookeeper_connect_string_tls
-}

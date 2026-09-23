@@ -15,20 +15,20 @@ variable "msk_sg_id" {
 
 variable "kafka_version" {
   description = "Version of Kafka"
-  type = string
+  type        = string
 }
 
 variable "number_of_broker_nodes" {
   description = "Number of broker nodes"
-  type = number
+  type        = number
 }
 
 variable "broker_size" {
   description = "Kafka Instance type"
-  type = string
+  type        = string
 }
 
 variable "volume_size" {
   description = "Size of volume per broker"
-  type = number
+  type        = number
 }

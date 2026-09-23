@@ -1,16 +1,16 @@
 output "msk_cluster_arn" {
   description = "ARN of the staging MSK cluster."
-  value       = module.staging.cluster_arn
+  value       = module.msk.cluster_arn
 }
 
 output "msk_cluster_name" {
   description = "Name of the staging MSK cluster."
-  value       = module.staging.cluster_name
+  value       = module.msk.cluster_name
 }
 
 output "msk_bootstrap_brokers_sasl_iam" {
   description = "Bootstrap brokers for connecting to staging MSK using SASL/IAM."
-  value       = module.staging.bootstrap_brokers_sasl_iam
+  value       = module.msk.bootstrap_brokers_sasl_iam
 }
 
 output "ecs_security_group_id" {

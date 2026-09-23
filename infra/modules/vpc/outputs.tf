@@ -25,18 +25,23 @@ output "internet_gateway_id" {
 
 output "private_subnet_ids" {
   description = "List of private subnet ids"
-  value = aws_subnet.private[*].id
+  value       = aws_subnet.private[*].id
+}
+
+output "public_subnet_ids" {
+  description = "List of public subnet ids"
+  value       = aws_subnet.public[*].id
 }
 
 output "subnet_ids_and_its_az" {
   description = "List of availability zones used in the VPC."
-  value       = {
+  value = {
     public = {
-      for subnet in aws_subnet.public : 
+      for subnet in aws_subnet.public :
       subnet.id => subnet.availability_zone
     }
     private = {
-      for subnet in aws_subnet.private : 
+      for subnet in aws_subnet.private :
       subnet.id => subnet.availability_zone
     }
   }
