@@ -37,6 +37,7 @@ variable "services" {
     priority          = number
     path              = string
     image             = string
+    database_uri      = string
     cpu               = number
     memory            = number
     desired_count     = number

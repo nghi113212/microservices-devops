@@ -48,6 +48,7 @@ module "ecs" {
   source = "../../modules/ecs"
 
   environment          = "staging"
+  brokers_sasl_iam     = module.msk.bootstrap_brokers_sasl_iam
   services             = var.services
   msk_cluster_arn      = module.msk.cluster_arn
   msk_topic_arn_prefix = local.msk_topic_arn_prefix
