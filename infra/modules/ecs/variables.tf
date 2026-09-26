@@ -10,6 +10,7 @@ variable "services" {
     priority      = number
     path          = string
     image         = string
+    database_uri  = string
     cpu           = number
     memory        = number
     desired_count = number
@@ -42,4 +43,8 @@ variable "ecs_sg_id" {
 
 variable "target_group_arns" {
   type = map(string)
+}
+
+variable "brokers_sasl_iam" {
+  type = string
 }

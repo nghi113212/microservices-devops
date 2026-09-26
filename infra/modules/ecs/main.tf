@@ -28,6 +28,11 @@ resource "aws_ecs_task_definition" "this" {
           protocol      = "tcp"
         }
       ]
+
+      environment = [
+        {name = "KAFKA_BROKERS", value = tostring(var.brokers_sasl_iam)},
+        {name = "DATABASE_URI", value = tostring(each.value.database_uri)}
+      ]
     }
   ])
 }
