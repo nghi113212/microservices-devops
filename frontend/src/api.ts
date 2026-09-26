@@ -1,16 +1,17 @@
 // API Gateway mode: nếu bật VITE_API_GATEWAY_URL thì frontend sẽ gọi qua gateway
 // ví dụ: http://localhost:8080 -> route /product-service/api/..., /order-service/api/..., /inventory-service/api/...
 const GATEWAY_API = import.meta.env.VITE_API_GATEWAY_URL?.replace(/\/$/, "");
+const NODE_ENV = import.meta.env.VITE_NODE_ENV;
 
-const PRODUCT_API = GATEWAY_API
-  ? `${GATEWAY_API}/product-service`
-  : import.meta.env.VITE_PRODUCT_API_URL || "http://localhost:3000";
-const ORDER_API = GATEWAY_API
-  ? `${GATEWAY_API}/order-service`
-  : import.meta.env.VITE_ORDER_API_URL || "http://localhost:3002";
-const INVENTORY_API = GATEWAY_API
-  ? `${GATEWAY_API}/inventory-service`
-  : import.meta.env.VITE_INVENTORY_API_URL || "http://localhost:3003";
+const PRODUCT_API = NODE_ENV === "production" 
+ ? `${GATEWAY_API}/product-service` 
+ : import.meta.env.VITE_PRODUCT_API_URL; 
+const ORDER_API = NODE_ENV === "production" 
+ ? `${GATEWAY_API}/order-service` 
+ : import.meta.env.VITE_ORDER_API_URL; 
+const INVENTORY_API = NODE_ENV === "production" 
+ ? `${GATEWAY_API}/inventory-service` 
+ : import.meta.env.VITE_INVENTORY_API_URL;
 
 export type Product = {
   _id: string;

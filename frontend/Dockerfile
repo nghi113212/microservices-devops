@@ -9,7 +9,10 @@ COPY tsconfig.json tsconfig.app.json tsconfig.node.json vite.config.ts index.htm
 COPY public ./public
 COPY src ./src
 
-ARG VITE_API_GATEWAY_URL=http://localhost:8080
+ARG VITE_NODE_ENV="production"
+ARG VITE_API_GATEWAY_URL=""
+
+ENV VITE_NODE_ENV=$VITE_NODE_ENV
 ENV VITE_API_GATEWAY_URL=$VITE_API_GATEWAY_URL
 
 RUN npm run build
