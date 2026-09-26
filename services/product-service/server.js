@@ -4,6 +4,7 @@ import { Kafka } from "kafkajs";
 import "dotenv/config";
 import * as dns from "node:dns";
 import cors from "cors";
+import { generateAuthToken } from 'aws-msk-iam-sasl-signer-js';
 
 dns.setServers(["127.0.0.11", "1.1.1.1"]);
 
@@ -19,7 +20,19 @@ console.log("MongoDB Connected");
 // Kafka Connection
 const kafka = new Kafka({
   clientId: "product-service",
-  brokers: [process.env.KAFKA_BROKER],
+  brokers: process.env.KAFKA_BROKERS.split(','),
+  ssl: true,
+  sasl: {
+    mechanism: 'oauthbearer',
+    oauthBearerProvider: async () => {
+      const authTokenResponse = await generateAuthToken({
+        region: 'ap-southeast-1',
+      });
+      return {
+        value: authTokenResponse.token,
+      };
+    },
+  },
 });
 
 const producer = kafka.producer();
