@@ -44,7 +44,7 @@ data "aws_iam_policy_document" "msk_access" {
 
 resource "aws_iam_role" "task_execution" {
   for_each = var.services
-  name               = "${each.key}-${var.environment}-task-execution-role"
+  name               = "microservices-devops-${each.key}-${var.environment}-task-execution-role"
   assume_role_policy = data.aws_iam_policy_document.ecs_tasks_trust.json
 }
 
@@ -56,7 +56,7 @@ resource "aws_iam_role_policy_attachment" "task_execution" {
 
 resource "aws_iam_role" "task" {
   for_each = var.services
-  name               = "${each.key}-${var.environment}-task-role"
+  name               = "microservices-devops-${each.key}-${var.environment}-task-role"
   assume_role_policy = data.aws_iam_policy_document.ecs_tasks_trust.json
 }
 
@@ -66,7 +66,7 @@ resource "aws_iam_role_policy" "msk_access" {
     name => service
     if service.msk_enabled
   }
-  name = "${each.key}-${var.environment}-msk-access"
+  name = "microservices-devops-${each.key}-${var.environment}-msk-access"
   role = aws_iam_role.task[each.key].id
   policy = data.aws_iam_policy_document.msk_access[each.key].json
 }
