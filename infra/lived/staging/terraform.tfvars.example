@@ -1,7 +1,85 @@
-aws_region             = 
-owner                  = 
-state_bucket_name      = 
-kafka_version          = 
-number_of_broker_nodes = 
-broker_size            = 
-volume_size            = 
+aws_region             = "ap-southeast-1"
+owner                  = "<owner-name>"
+state_bucket_name      = "<bucket-name>-<suffix>"
+kafka_version          = "3.9.x"
+number_of_broker_nodes = 2
+broker_size            = "kafka.t3.small"
+volume_size            = 10
+
+services = {
+  frontend = {
+    port              = 8080
+    priority          = 40
+    path              = "/*"
+    image             = "<image-uri>"
+    database_uri      = ""
+    cpu               = 256
+    memory            = 512
+    desired_count     = 1
+    msk_enabled       = false
+    msk_topic_actions = []
+    msk_group_actions = []
+  }
+
+  product-service = {
+    port          = 3000
+    priority      = 10
+    path          = "/product-service/*"
+    image         = "<image-uri"
+    database_uri  = "<product-database-uri>"
+    cpu           = 256
+    memory        = 512
+    desired_count = 1
+    msk_enabled   = true
+    msk_topic_actions = [
+      "kafka-cluster:DescribeTopic",
+      "kafka-cluster:WriteData",
+      "kafka-cluster:CreateTopic"
+    ]
+    msk_group_actions = []
+  }
+
+  order-service = {
+    port          = 3002
+    priority      = 20
+    path          = "/order-service/*"
+    image         = "<order-service-image-uri>"
+    database_uri  = "<order-database-uri>"
+    cpu           = 256
+    memory        = 512
+    desired_count = 1
+    msk_enabled   = true
+    msk_topic_actions = [
+      "kafka-cluster:DescribeTopic",
+      "kafka-cluster:WriteData",
+      "kafka-cluster:CreateTopic",
+      "kafka-cluster:ReadData"
+    ]
+    msk_group_actions = [
+      "kafka-cluster:DescribeGroup",
+      "kafka-cluster:AlterGroup"
+    ]
+  }
+
+  inventory-service = {
+    port          = 3004
+    priority      = 30
+    path          = "/inventory-service/*"
+    image         = "<inventory-service-image-uri>"
+    database_uri  = "<inventory-database-uri>"
+    cpu           = 256
+    memory        = 512
+    desired_count = 1
+    msk_enabled   = true
+    msk_topic_actions = [
+      "kafka-cluster:DescribeTopic",
+      "kafka-cluster:WriteData",
+      "kafka-cluster:CreateTopic",
+      "kafka-cluster:ReadData"
+    ]
+    msk_group_actions = [
+      "kafka-cluster:DescribeGroup",
+      "kafka-cluster:AlterGroup"
+    ]
+  }
+}

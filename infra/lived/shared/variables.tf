@@ -47,3 +47,8 @@ variable "repo_subject_claim_prefix" {
   description = "The prefix for the subject claim in the OIDC token for GitHub Actions"
   type        = string
 }
+
+variable "approved_image_parameter_name" {
+  description = "The name of the SSM parameter that stores the approved image digest"
+  type        = string
+}

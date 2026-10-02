@@ -7,3 +7,5 @@ private_subnet_cidrs = ["10.0.3.0/24", "10.0.4.0/24"]
 ecr_repository_name = "<aws_ecr_repository_name>"
 
 repo_subject_claim_prefix = "repo:<github-username>@<user_id>/<repo-name>@<repo_id>" This value can be found at Github -> Repo -> Setting -> Action -> OIDC
+
+approved_image_parameter_name = "/microservices-devops/approved-image-digest"
