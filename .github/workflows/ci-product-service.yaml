@@ -1,0 +1,113 @@
+Name: product-service-ci-pipeline
+
+on:
+  push:
+    branches:
+      - "feat/**"
+    paths:
+      - "services/product-service/**"
+  pull_request:
+    branches:
+      - staging
+      - main
+    paths:
+      - "services/product-service/**"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  product-service-quality:
+    name: product service quality
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: services/product-service
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v3
+        with:
+          node-version: 24.14.0
+          cache: npm
+          cache-dependency-path: services/product-service/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run product service tests
+        run: npm test -- --ci --coverage --runInBand
+
+      - name: Audit production dependencies
+        run: npm audit --omit=dev --audit-level=high
+
+      - name: Upload product service coverage report
+        uses: actions/upload-artifact@v3
+        with:
+          name: product-service-coverage-report-${{ github.sha }}
+          path: services/product-service/coverage
+          if-no-files-found: error
+          retention-days: 7
+
+  container-quality:
+    name: Container quality
+    runs-on: ubuntu-24.04
+    needs: product-service-quality
+    timeout-minutes: 25
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+      
+      - name: Lint Dockerfile
+        uses: hadolint/hadolint-action@v3
+        with:
+          dockerfile: services/product-service/Dockerfile
+
+      - name: Scan product service for secrets
+        uses: aquasecurity/trivy-action@v1
+        with:
+            scan-type: fs
+            scan-ref: services/product-service/
+            scanners: secret
+            format: table
+            exit-code: 1
+      
+      - name: Build container image
+        run: docker build -t microservices-devops-product:ci ./services/product-service
+
+      - name: Scan container image for vulnerabilities
+        uses: aquasecurity/trivy-action@v1
+        with:
+            scan-type: image
+            image-ref: microservices-devops-product:ci
+            scanners: vuln
+            severity: HIGH,CRITICAL
+            format: table
+            exit-code: 1
+
+      - name: Generate SPDX JSON SBOM
+        uses: aquasecurity/trivy-action@v1
+        with:
+            scan-type: image
+            image-ref: microservices-devops-product:ci
+            scanners: vuln
+            format: spdx-json
+            output: sbom.spdx.json
+            exit-code: 0
+
+      - name: Upload SBOM
+        uses: actions/upload-artifact@v3
+        with:
+            name: sbom-${{ github.sha }}
+            path: sbom.spdx.json
+            if-no-files-found: error
+            retention-days: 7
