@@ -82,7 +82,7 @@ jobs:
             exit-code: 1
       
       - name: Build container image
-        run: docker build --pull --no-cache -t microservices-devops-product:ci ./services/product-service
+        run: docker build --pull -t microservices-devops-product:ci ./services/product-service
 
       - name: Scan container image for vulnerabilities
         uses: aquasecurity/trivy-action@v0.36.0

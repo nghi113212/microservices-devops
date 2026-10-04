@@ -16,7 +16,8 @@ COPY --from=builder /app/node_modules ./node_modules
 COPY package.json ./
 COPY server.js ./server.js
 
-RUN addgroup -g 1001 -S app \
+RUN npm uninstall -g npm \
+    && addgroup -g 1001 -S app \
     && adduser -S app -u 1001 -G app \
     && chown -R app:app /app
 
