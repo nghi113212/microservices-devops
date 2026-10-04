@@ -76,7 +76,7 @@ jobs:
           dockerfile: frontend/Dockerfile
 
       - name: Scan frontend for secrets
-        uses: aquasecurity/trivy-action@v0.36.0
+        uses: aquasecurity/trivy-action@v0.70.0
         with:
             scan-type: fs
             scan-ref: frontend/
@@ -88,7 +88,7 @@ jobs:
         run: docker build --pull -t microservices-devops-frontend:ci ./frontend
 
       - name: Scan container image for vulnerabilities
-        uses: aquasecurity/trivy-action@v0.36.0
+        uses: aquasecurity/trivy-action@v0.70.0
         with:
             scan-type: image
             image-ref: microservices-devops-frontend:ci
@@ -98,7 +98,7 @@ jobs:
             exit-code: 1
 
       - name: Generate SPDX JSON SBOM
-        uses: aquasecurity/trivy-action@v0.36.0
+        uses: aquasecurity/trivy-action@v0.70.0
         with:
             scan-type: image
             image-ref: microservices-devops-frontend:ci
