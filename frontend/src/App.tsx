@@ -60,8 +60,13 @@ function ProductsTab() {
   }, []);
 
   useEffect(() => {
-    load();
-  }, [load]);
+    void api
+      .listProducts()
+      .then(setProducts)
+      .catch((err) =>
+        setError(err instanceof Error ? err.message : "Không tải được danh sách sản phẩm"),
+      );
+  }, []);
 
   const onSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -164,7 +169,12 @@ function OrdersTab() {
 
   useEffect(() => {
     api.listProducts().then(setProducts).catch(() => {});
-    loadOrders();
+    void api
+      .listOrders()
+      .then(setOrders)
+      .catch((err) =>
+        setError(err instanceof Error ? err.message : "Không tải được danh sách đơn hàng"),
+      );
     // Poll vì saga xử lý bất đồng bộ qua Kafka - status đổi dần theo thời gian
     const id = setInterval(loadOrders, 3000);
     return () => clearInterval(id);
