@@ -1,4 +1,4 @@
-Name: inventory-service-ci-pipeline
+name: inventory-service-ci-pipeline
 
 on:
   push:

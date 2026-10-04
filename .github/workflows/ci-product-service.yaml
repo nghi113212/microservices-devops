@@ -1,4 +1,4 @@
-Name: product-service-ci-pipeline
+name: product-service-ci-pipeline
 
 on:
   push:

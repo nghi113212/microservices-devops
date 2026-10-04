@@ -1,4 +1,4 @@
-Name: frontend-ci-pipeline
+name: frontend-ci-pipeline
 
 on:
   push:

@@ -1,4 +1,4 @@
-Name: order-service-ci-pipeline
+name: order-service-ci-pipeline
 
 on:
   push:
