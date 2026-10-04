@@ -1,4 +1,4 @@
-FROM node:24.14.0-alpine AS builder
+FROM node:24-alpine AS builder
 
 WORKDIR /app
 
@@ -17,7 +17,9 @@ ENV VITE_API_GATEWAY_URL=$VITE_API_GATEWAY_URL
 
 RUN npm run build
 
-FROM nginx:1.27-alpine AS production
+FROM nginx:1.30.5-alpine3.24 AS production
+
+RUN apk upgrade --no-cache
 
 COPY --from=builder /app/dist /usr/share/nginx/html
 COPY nginx.conf /etc/nginx/conf.d/default.conf
