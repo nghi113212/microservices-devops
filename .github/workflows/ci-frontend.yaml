@@ -85,7 +85,7 @@ jobs:
             exit-code: 1
       
       - name: Build container image
-        run: docker build -t microservices-devops-frontend:ci ./frontend
+        run: docker build --pull -t microservices-devops-frontend:ci ./frontend
 
       - name: Scan container image for vulnerabilities
         uses: aquasecurity/trivy-action@v0.36.0
