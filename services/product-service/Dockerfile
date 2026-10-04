@@ -1,11 +1,11 @@
-FROM node:24.14.0-alpine AS builder
+FROM node:24-alpine AS builder
 
 WORKDIR /app
 
 COPY package.json package-lock.json ./
 RUN npm ci --omit=dev --no-audit --no-fund && npm cache clean --force
 
-FROM node:24.14.0-alpine AS production
+FROM node:24-alpine AS production
 
 WORKDIR /app
 
