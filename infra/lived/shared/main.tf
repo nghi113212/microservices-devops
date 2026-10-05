@@ -18,6 +18,6 @@ module "ecr" {
 
   repository_name      = var.ecr_repository_name
   image_retention_days = 14
-  max_image_count      = 14
+  max_image_count      = 40
   force_delete         = false
 }

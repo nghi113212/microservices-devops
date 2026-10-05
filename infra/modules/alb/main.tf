@@ -55,7 +55,7 @@ resource "aws_lb_listener_rule" "app" {
 
     url_rewrite_config {
       rewrite {
-        regex   = "^/${each.key}-service/(.*)$"
+        regex   = "^/${each.key}/(.*)$"
         replace = "/$1"
       }
     }
