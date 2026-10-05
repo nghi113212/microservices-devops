@@ -155,8 +155,8 @@ data "aws_iam_policy_document" "deployment" {
       "iam:PassRole"
     ]
     resources = [
-      "arn:${var.aws_partition}:iam::${var.aws_account_id}:role/microservices-devops-*-${each.key}-task-execution-role",
-      "arn:${var.aws_partition}:iam::${var.aws_account_id}:role/microservices-devops-*-${each.key}-task-role"
+      "arn:${var.aws_partition}:iam::${var.aws_account_id}:role/*-${each.key}-task-execution-role",
+      "arn:${var.aws_partition}:iam::${var.aws_account_id}:role/*-${each.key}-task-role"
     ]
 
     condition {
