@@ -1,11 +1,11 @@
-FROM node:24.14.0-alpine AS builder
+FROM node:24-alpine AS builder
 
 WORKDIR /app
 
 COPY package.json package-lock.json ./
 RUN npm ci --omit=dev --no-audit --no-fund && npm cache clean --force
 
-FROM node:24.14.0-alpine AS production
+FROM node:24-alpine AS production
 
 WORKDIR /app
 
@@ -16,7 +16,8 @@ COPY --from=builder /app/node_modules ./node_modules
 COPY package.json ./
 COPY server.js ./server.js
 
-RUN addgroup -g 1001 -S app \
+RUN npm uninstall -g npm \
+    && addgroup -g 1001 -S app \
     && adduser -S app -u 1001 -G app \
     && chown -R app:app /app
 

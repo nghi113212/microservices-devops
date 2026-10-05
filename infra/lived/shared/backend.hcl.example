@@ -1,0 +1,5 @@
+bucket          = "<bucket-name>-<unique-suffix>"
+key             = "<project-name>/<env>/terraform.tfstate"
+region          = "ap-southeast-1"
+encrypt         = true
+use_lockfile    = true
