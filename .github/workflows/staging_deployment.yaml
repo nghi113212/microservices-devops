@@ -35,6 +35,7 @@ jobs:
         id: filter
         if: github.event_name == 'push'
         with:
+          base: ${{ github.event.before }}
           filters: |
             product-service: services/product-service/**
             order-service: services/order-service/**
