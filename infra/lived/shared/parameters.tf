@@ -4,7 +4,7 @@ resource "aws_ssm_parameter" "approved_image_digest" {
   type        = "String"
   tier        = "Standard"
   data_type   = "text"
-  value       = "UNSET"
+  value       = "{}"
 
   lifecycle {
     ignore_changes = [value]

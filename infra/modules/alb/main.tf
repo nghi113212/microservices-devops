@@ -34,7 +34,11 @@ resource "aws_lb_listener" "http" {
 }
 
 resource "aws_lb_listener_rule" "app" {
-  for_each = var.services
+  for_each = {
+    for name, service in var.services :
+    name => service
+    if name != "frontend"
+  }
 
   listener_arn = aws_lb_listener.http.arn
   priority     = each.value.priority
