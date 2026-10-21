@@ -33,16 +33,21 @@ variable "volume_size" {
 variable "services" {
   description = "ECS services"
   type = map(object({
-    port              = number
-    priority          = number
-    path              = string
-    image             = string
-    database_uri      = string
-    cpu               = number
-    memory            = number
-    desired_count     = number
-    msk_enabled       = bool
-    msk_topic_actions = list(string)
-    msk_group_actions = list(string)
+    port               = number
+    priority           = number
+    path               = string
+    image              = string
+    database_uri       = string
+    cpu                = number
+    memory             = number
+    desired_count      = number
+    msk_enabled        = bool
+    msk_topic_actions  = list(string)
+    msk_group_actions  = list(string)
+    min_capacity       = number
+    max_capacity       = number
+    cpu_target         = number
+    scale_in_cooldown  = number
+    scale_out_cooldown = number
   }))
 }
