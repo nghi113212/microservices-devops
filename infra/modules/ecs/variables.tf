@@ -17,6 +17,13 @@ variable "services" {
     msk_enabled   = bool
     msk_topic_actions = list(string)
     msk_group_actions = list(string)
+
+    # Auto Scaling
+    min_capacity      = number
+    max_capacity      = number
+    cpu_target        = number
+    scale_in_cooldown = number
+    scale_out_cooldown = number
   }))
 }
 
