@@ -1,5 +1,9 @@
 resource "aws_ecs_cluster" "main" {
   name = "microservices-devops-${var.environment}-ecs-cluster"
+  setting {
+    name  = "containerInsights"
+    value = "enabled"
+  }
 }
 
 resource "aws_ecs_task_definition" "this" {
