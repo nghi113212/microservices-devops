@@ -57,3 +57,20 @@ module "ecs" {
   ecs_sg_id            = module.staging-sg.ecs_security_group_id
   target_group_arns    = module.alb.target_group_arns
 }
+
+
+module "monitoring" {
+  source = "../../modules/monitoring"
+
+  cluster_name  = module.ecs.cluster_name
+  service_names = module.ecs.service_names
+
+  alb_arn          = module.alb.alb_arn
+  target_group_arns = module.alb.target_group_arns
+
+  enable_cpu_alarm              = false
+  enable_unhealthy_target_alarm = false
+  enable_5xx_alarms             = false
+  enable_dashboard              = false
+}
+
