@@ -179,6 +179,8 @@ jobs:
 
           echo "image=$REGISTRY/$ECR_REPOSITORY@$DIGEST" | tee -a "$GITHUB_OUTPUT"
 
+      - name: Download current staging task definition
+        run: |
           aws ecs describe-task-definition \
             --task-definition "$SERVICE-staging" \
             --query taskDefinition > task-definition.json
