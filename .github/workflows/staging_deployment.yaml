@@ -1,0 +1,200 @@
+name: Staging Deployment
+
+on:
+  push:
+    branches: [staging]
+    paths-ignore:
+      - "README.md"
+      - ".github/workflows/staging_deployment.yaml"
+      - ".github/workflows/production_deployment.yaml"
+  workflow_dispatch:
+
+permissions:
+  id-token: write
+  contents: read
+
+env:
+  AWS_REGION: ap-southeast-1
+  ECR_REPOSITORY: microservices-devops-ecr
+  ECS_CLUSTER: microservices-devops-staging-ecs-cluster
+  APPROVED_IMAGE_PARAMETER: /microservices-devops/approved-image-digest
+
+concurrency:
+  group: staging-deployment
+  cancel-in-progress: false
+
+jobs:
+  detect-changes:
+    name: Detect changed services
+    runs-on: ubuntu-24.04
+    outputs:
+      services: ${{ steps.list.outputs.services }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dorny/paths-filter@v3
+        id: filter
+        if: github.event_name == 'push'
+        with:
+          base: ${{ github.event.before }}
+          filters: |
+            product-service: services/product-service/**
+            order-service: services/order-service/**
+            inventory-service: services/inventory-service/**
+            frontend: frontend/**
+
+      - name: Build service list
+        id: list
+        env:
+          CHANGES: ${{ steps.filter.outputs.changes }}
+        run: |
+          # workflow_dispatch: deploy tất cả service
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            CHANGES='["product-service","order-service","inventory-service","frontend"]'
+          fi
+          echo "services=$(jq -c . <<< "${CHANGES:-[]}")" >> "$GITHUB_OUTPUT"
+
+  build-and-push:
+    name: Build ${{ matrix.service }}
+    needs: detect-changes
+    if: needs.detect-changes.outputs.services != '[]'
+    runs-on: ubuntu-24.04
+    environment: staging
+    strategy:
+      fail-fast: false
+      matrix:
+        service: ${{ fromJSON(needs.detect-changes.outputs.services) }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          aws-region: ${{ env.AWS_REGION }}
+          role-to-assume: ${{ vars.AWS_ROLE_ARN }}
+
+      - uses: aws-actions/amazon-ecr-login@v2
+        id: ecr
+
+      - uses: docker/build-push-action@v6
+        id: build
+        with:
+          context: ${{ matrix.service == 'frontend' && 'frontend' || format('services/{0}', matrix.service) }}
+          pull: true
+          push: true
+          tags: ${{ steps.ecr.outputs.registry }}/${{ env.ECR_REPOSITORY }}:${{ matrix.service }}-${{ github.sha }}
+          build-args: |
+            ${{ matrix.service == 'frontend' && format('VITE_API_GATEWAY_URL={0}', vars.VITE_API_GATEWAY_URL) || '' }}
+
+      - name: Save image digest
+        env:
+          DIGEST: ${{ steps.build.outputs.digest }}
+        run: |
+          mkdir -p digest
+          jq -n --arg s "${{ matrix.service }}" --arg d "${DIGEST:?Build did not return a digest}" \
+            '{service: $s, digest: $d}' > "digest/${{ matrix.service }}.json"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: digest-${{ matrix.service }}-${{ github.run_id }}
+          path: digest/${{ matrix.service }}.json
+          if-no-files-found: error
+          retention-days: 1
+          overwrite: true
+
+  approve-digests:
+    name: Update approved image digests
+    needs: [detect-changes, build-and-push]
+    if: needs.detect-changes.outputs.services != '[]'
+    runs-on: ubuntu-24.04
+    environment: staging
+    steps:
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          aws-region: ${{ env.AWS_REGION }}
+          role-to-assume: ${{ vars.AWS_ROLE_ARN }}
+
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: digest-*-${{ github.run_id }}
+          path: digests
+          merge-multiple: true
+
+      - name: Merge and store approved digests
+        run: |
+          set -euo pipefail
+
+          if aws ssm get-parameter --name "$APPROVED_IMAGE_PARAMETER" \
+               --query 'Parameter.Value' --output text > current.json 2> ssm-error.txt; then
+            :
+          elif grep -q ParameterNotFound ssm-error.txt; then
+            echo '{}' > current.json
+          else
+            cat ssm-error.txt
+            exit 1
+          fi
+
+          NEW=$(jq -s 'map({(.service): .digest}) | add' digests/*.json)
+          VALUE=$(jq -c --argjson new "$NEW" '. + $new' current.json)
+
+          aws ssm put-parameter \
+            --name "$APPROVED_IMAGE_PARAMETER" \
+            --type String \
+            --value "$VALUE" \
+            --overwrite \
+            --description "Staging-approved ECR image digests"
+
+          jq . <<< "$VALUE"
+
+  deploy:
+    name: Deploy ${{ matrix.service }}
+    needs: [detect-changes, approve-digests]
+    if: needs.detect-changes.outputs.services != '[]'
+    runs-on: ubuntu-24.04
+    environment: staging
+    strategy:
+      fail-fast: false
+      matrix:
+        service: ${{ fromJSON(needs.detect-changes.outputs.services) }}
+    env:
+      SERVICE: ${{ matrix.service }}
+    steps:
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          aws-region: ${{ env.AWS_REGION }}
+          role-to-assume: ${{ vars.AWS_ROLE_ARN }}
+
+      - uses: aws-actions/amazon-ecr-login@v2
+        id: ecr
+
+      - name: Resolve approved image
+        id: image
+        env:
+          REGISTRY: ${{ steps.ecr.outputs.registry }}
+        run: |
+          set -euo pipefail
+
+          DIGEST=$(aws ssm get-parameter --name "$APPROVED_IMAGE_PARAMETER" \
+            --query 'Parameter.Value' --output text | jq -r --arg s "$SERVICE" '.[$s] // empty')
+
+          [ -n "$DIGEST" ] || { echo "ERROR: No approved digest for $SERVICE"; exit 1; }
+
+          echo "image=$REGISTRY/$ECR_REPOSITORY@$DIGEST" | tee -a "$GITHUB_OUTPUT"
+
+      - name: Download current staging task definition
+        run: |
+          aws ecs describe-task-definition \
+            --task-definition "$SERVICE-staging" \
+            --query taskDefinition > task-definition.json
+
+      - uses: aws-actions/amazon-ecs-render-task-definition@v1
+        id: render
+        with:
+          task-definition: task-definition.json
+          container-name: ${{ matrix.service }}
+          image: ${{ steps.image.outputs.image }}
+
+      - uses: aws-actions/amazon-ecs-deploy-task-definition@v2
+        with:
+          task-definition: ${{ steps.render.outputs.task-definition }}
+          cluster: ${{ env.ECS_CLUSTER }}
+          service: ${{ matrix.service }}-staging
+          wait-for-service-stability: true

@@ -1,0 +1,116 @@
+name: frontend-ci-pipeline
+
+on:
+  push:
+    branches:
+      - "feat/**"
+    paths:
+      - "frontend/**"
+  pull_request:
+    branches:
+      - staging
+      - main
+    paths:
+      - "frontend/**"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  frontend-quality:
+    name: Frontend quality
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: frontend
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24.14.0
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run ESLint
+        run: npm run lint
+
+      - name: Run frontend tests
+        run: npm test -- --coverage
+
+      - name: Audit production dependencies
+        run: npm audit --omit=dev --audit-level=high
+
+      - name: Upload frontend coverage report
+        uses: actions/upload-artifact@v4
+        with:
+          name: frontend-coverage-report-${{ github.sha }}
+          path: frontend/coverage
+          if-no-files-found: error
+          retention-days: 7
+
+  container-quality:
+    name: Container quality
+    runs-on: ubuntu-24.04
+    needs: frontend-quality
+    timeout-minutes: 25
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+      
+      - name: Lint Dockerfile
+        uses: hadolint/hadolint-action@v3.2.0
+        with:
+          dockerfile: frontend/Dockerfile
+
+      - name: Scan frontend for secrets
+        uses: aquasecurity/trivy-action@v0.36.0
+        with:
+            scan-type: fs
+            scan-ref: frontend/
+            scanners: secret
+            format: table
+            exit-code: 1
+      
+      - name: Build container image
+        run: docker build --pull -t microservices-devops-frontend:ci ./frontend
+
+      - name: Scan container image for vulnerabilities
+        uses: aquasecurity/trivy-action@v0.36.0
+        with:
+            scan-type: image
+            image-ref: microservices-devops-frontend:ci
+            scanners: vuln
+            severity: HIGH,CRITICAL
+            format: table
+            exit-code: 1
+
+      - name: Generate SPDX JSON SBOM
+        uses: aquasecurity/trivy-action@v0.36.0
+        with:
+            scan-type: image
+            image-ref: microservices-devops-frontend:ci
+            scanners: vuln
+            format: spdx-json
+            output: sbom.spdx.json
+            exit-code: 0
+
+      - name: Upload SBOM
+        uses: actions/upload-artifact@v4
+        with:
+            name: sbom-${{ github.sha }}
+            path: sbom.spdx.json
+            if-no-files-found: error
+            retention-days: 7

@@ -13,6 +13,25 @@ Thumbs.db
 .vscode/
 .idea/
 
+# Terraform working files and state
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfvars
+!*.tfvars.example
+*.tfplan
+plan.out
+crash.log
+crash.*.log
+override.tf
+override.tf.json
+*_override.tf
+*_override.tf.json
+.terraformrc
+terraform.rc
+backend.hcl
+!backend.hcl.example
+
 # Prompts
 AGENTS.md
 docs/
