@@ -1,0 +1,121 @@
+name: Production Deployment
+
+on:
+  workflow_dispatch:
+
+permissions:
+  id-token: write
+  contents: read
+
+concurrency:
+  group: production-deployment
+  cancel-in-progress: false
+
+env:
+  AWS_REGION: ap-southeast-1
+  ECR_REPOSITORY: microservices-devops-ecr
+  ECS_CLUSTER: microservices-devops-production-ecs-cluster
+  APPROVED_IMAGE_PARAMETER: /microservices-devops/approved-image-digest
+
+jobs:
+  resolve-images:
+    name: Resolve approved digests
+    runs-on: ubuntu-24.04
+    environment: production
+    outputs:
+      matrix: ${{ steps.resolve.outputs.matrix }}
+    steps:
+      - name: Validate production environment
+        env:
+          AWS_ROLE_ARN: ${{ vars.AWS_ROLE_ARN }}
+        run: |
+          test -n "$AWS_ROLE_ARN" || { echo "Missing production variable AWS_ROLE_ARN" >&2; exit 1; }
+
+      - name: Configure AWS credentials with OIDC
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          aws-region: ${{ env.AWS_REGION }}
+          role-to-assume: ${{ vars.AWS_ROLE_ARN }}
+          role-session-name: gha-prod-resolve-${{ github.run_id }}
+
+      - name: Login to Amazon ECR
+        uses: aws-actions/amazon-ecr-login@v2
+        id: ecr
+
+      - name: Read and verify approved digests
+        id: resolve
+        env:
+          REGISTRY: ${{ steps.ecr.outputs.registry }}
+          INPUT_SERVICE: ${{ inputs.service }}
+        run: |
+          set -euo pipefail
+
+          APPROVED=$(aws ssm get-parameter --name "$APPROVED_IMAGE_PARAMETER" \
+            --query 'Parameter.Value' --output text)
+
+          if [ "$INPUT_SERVICE" = "all" ]; then
+            SERVICES='["product-service","order-service","inventory-service","frontend"]'
+          else
+            SERVICES=$(jq -nc --arg s "$INPUT_SERVICE" '[$s]')
+          fi
+
+          MATRIX='[]'
+          for svc in $(jq -r '.[]' <<< "$SERVICES"); do
+            digest=$(jq -r --arg s "$svc" '.[$s] // empty' <<< "$APPROVED")
+
+            if [[ ! "$digest" =~ ^sha256:[0-9a-f]{64}$ ]]; then
+              echo "::error::No valid approved digest for $svc (got: '${digest}')"
+              exit 1
+            fi
+
+            # Digest phải thực sự tồn tại trong ECR (lỗi sẽ dừng nhờ set -e)
+            found=$(aws ecr describe-images \
+              --repository-name "$ECR_REPOSITORY" \
+              --image-ids imageDigest="$digest" \
+              --query 'imageDetails[0].imageDigest' --output text)
+            [ "$found" = "$digest" ] || { echo "::error::$svc digest not found in ECR"; exit 1; }
+
+            MATRIX=$(jq -c --arg s "$svc" --arg i "$REGISTRY/$ECR_REPOSITORY@$digest" \
+              '. + [{service: $s, image: $i}]' <<< "$MATRIX")
+          done
+
+          echo "matrix=$MATRIX" >> "$GITHUB_OUTPUT"
+          jq . <<< "$MATRIX"
+
+  deploy:
+    name: Deploy ${{ matrix.service }}
+    needs: resolve-images
+    runs-on: ubuntu-24.04
+    environment: production
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJSON(needs.resolve-images.outputs.matrix) }}
+    steps:
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          aws-region: ${{ env.AWS_REGION }}
+          role-to-assume: ${{ vars.AWS_ROLE_ARN }}
+          role-session-name: gha-prod-${{ matrix.service }}-${{ github.run_id }}
+
+      - name: Download current production task definition
+        run: |
+          aws ecs describe-task-definition \
+            --task-definition "${{ matrix.service }}-production" \
+            --query taskDefinition > task-definition.json
+
+      - name: Render task definition with approved digest
+        id: render
+        uses: aws-actions/amazon-ecs-render-task-definition@v1
+        with:
+          task-definition: task-definition.json
+          container-name: ${{ matrix.service }}
+          image: ${{ matrix.image }}
+
+      - name: Deploy to ECS
+        uses: aws-actions/amazon-ecs-deploy-task-definition@v2
+        with:
+          task-definition: ${{ steps.render.outputs.task-definition }}
+          cluster: ${{ env.ECS_CLUSTER }}
+          service: ${{ matrix.service }}-production
+          wait-for-service-stability: true
