@@ -7,7 +7,6 @@ on:
       - "README.md"
       - ".github/workflows/staging_deployment.yaml"
       - ".github/workflows/production_deployment.yaml"
-  workflow_dispatch:
 
 permissions:
   id-token: write
