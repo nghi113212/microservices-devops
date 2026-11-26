@@ -60,7 +60,7 @@ ECS services run as Fargate tasks with `awsvpc` networking. In the current Terra
 
 ## 4. CI/CD
 
-```shell
+```
 Component change on feat/** or PR to staging/main
   -> install locked dependencies
   -> tests, lint
